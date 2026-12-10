@@ -1,39 +1,19 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
- */
-
-require('./bootstrap');
-window.Vue = require('vue');
-import VeeValidate from 'vee-validate';
+import './bootstrap';
+import { createApp } from 'vue';
 import swal from 'sweetalert';
-import 'vue-date-pick/dist/vueDatePick.css';
 
-// Vue.use(datatables)
-Vue.use(VeeValidate);
-window.swal=swal;
-// Vue.use(require('vuejs-datatable'));
-/**
- * The following block of code may be used to automatically register your
- * Vue components. It will recursively scan this directory for the Vue
- * components and automatically register them with their "basename".
- *
- * Eg. ./components/ExampleComponent.vue -> <example-component></example-component>
- */
+window.swal = swal;
 
-// const files = require.context('./', true, /\.vue$/i);
-// files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default));
+import ExampleComponent from './components/ExampleComponent.vue';
+import CategoryComponent from './components/CategoryComponent.vue';
+import ArticleComponent from './components/ArticleComponent.vue';
+import ReportComponent from './components/ReportComponent.vue';
 
-Vue.component('example-component', require('./components/ExampleComponent.vue').default);
-Vue.component('category-component',require('./components/CategoryComponent.vue').default);
-Vue.component('article-component',require('./components/ArticleComponent.vue').default);
-Vue.component('report-component',require('./components/ReportComponent.vue').default);
-/**
- * Next, we will create a fresh Vue application instance and attach it to
- * the page. Then, you may begin adding components to this application
- * or customize the JavaScript scaffolding to fit your unique needs.
- */
-const app = new Vue({
-    el: '#app'
-});
+const app = createApp({});
+
+app.component('example-component', ExampleComponent);
+app.component('category-component', CategoryComponent);
+app.component('article-component', ArticleComponent);
+app.component('report-component', ReportComponent);
+
+app.mount('#app');

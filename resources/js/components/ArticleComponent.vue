@@ -6,25 +6,25 @@
                 <h4>Agregar articulo</h4>
                 <form @submit.prevent="add" v-if="editarActive==false">
                     <div class="form-group">
-                        <select class="form-control" @click="dataSelect" v-model="article.category_id" v-validate="'required'" id="categoria" name="categoria">
+                        <select class="form-control" @click="dataSelect" v-model="article.category_id" id="categoria" name="categoria">
                             <option value="" selected disabled>Seleccione una categoria</option>
                             <option v-for="(item,index) in select" :key="index" v-bind:value="item.id">
                                 {{item.category_name}}
                             </option>
                         </select>
-                        <div v-show="errors.has('categoria')" class="helo-block alert alert-danger">{{ errors.first('categoria') }}</div>
+                        <div v-show="validationErrors.categoria" class="helo-block alert alert-danger">{{ validationErrors.categoria }}</div>
                     </div>
                     <div class="form-group">
-                        <input type="number" placeholder="Numero de registro" data-vv-delay="100" v-validate="'required'" class="form-control" id="registro" name="registro" v-model="article.registry_number">
-                        <div v-show="errors.has('registro')" class="helo-block alert alert-danger">{{ errors.first('registro') }}</div>
+                        <input type="number" placeholder="Numero de registro" class="form-control" id="registro" name="registro" v-model="article.registry_number">
+                        <div v-show="validationErrors.registro" class="helo-block alert alert-danger">{{ validationErrors.registro }}</div>
                     </div>
                     <div class="form-group">
-                        <input type="text" placeholder="Ingrese el nombre" data-vv-delay="100" v-validate="'required|min:3'" class="form-control" id="name" name="name" v-model="article.name">
-                        <div v-show="errors.has('name')" class="helo-block alert alert-danger">{{ errors.first('name') }}</div>
+                        <input type="text" placeholder="Ingrese el nombre" class="form-control" id="name" name="name" v-model="article.name">
+                        <div v-show="validationErrors.name" class="helo-block alert alert-danger">{{ validationErrors.name }}</div>
                     </div>
                     <div class="form-group">
-                        <input type="number" placeholder="Ingrese la cantidad" data-vv-delay="100" v-validate="'required'" class="form-control" id="quantity" name="quantity" v-model="article.quantity">
-                        <div v-show="errors.has('quantity')" class="helo-block alert alert-danger">{{ errors.first('quantity') }}</div>
+                        <input type="number" placeholder="Ingrese la cantidad" class="form-control" id="quantity" name="quantity" v-model="article.quantity">
+                        <div v-show="validationErrors.quantity" class="helo-block alert alert-danger">{{ validationErrors.quantity }}</div>
                     </div>
                     <button class="btn btn-success mt-4 mb-4" type="submit">Agregar</button>
                 </form>
@@ -71,25 +71,25 @@
                         <form @submit.prevent="editArticle(article)" v-if="editarActive">
                         <div class="modal-body">
                             <div class="form-group">
-                                <select class="form-control" @click="dataSelect" v-model="article.category_id" v-validate="'required'" id="categoria" name="categoria">
+                                <select class="form-control" @click="dataSelect" v-model="article.category_id" id="editCategoria" name="categoria">
                                     <option value="" selected disabled>Seleccione una categoria</option>
                                     <option v-for="(item,index) in select" :key="index" v-bind:value="item.id">
                                         {{item.category_name}}
                                     </option>
                                 </select>
-                                <div v-show="errors.has('categoria')" class="helo-block alert alert-danger">{{ errors.first('categoria') }}</div>
+                                <div v-show="validationErrors.categoria" class="helo-block alert alert-danger">{{ validationErrors.categoria }}</div>
                             </div>
                             <div class="form-group">
-                                <input type="number" placeholder="Numero de registro" data-vv-delay="100" v-validate="'required'" class="form-control" id="registro" name="registro" v-model="article.registry_number">
-                                <div v-show="errors.has('registro')" class="helo-block alert alert-danger">{{ errors.first('registro') }}</div>
+                                <input type="number" placeholder="Numero de registro" class="form-control" id="editRegistro" name="registro" v-model="article.registry_number">
+                                <div v-show="validationErrors.registro" class="helo-block alert alert-danger">{{ validationErrors.registro }}</div>
                             </div>
                             <div class="form-group">
-                                <input type="text" placeholder="Ingrese el nombre" data-vv-delay="100" v-validate="'required|min:3'" class="form-control" id="name" name="name" v-model="article.name">
-                                <div v-show="errors.has('name')" class="helo-block alert alert-danger">{{ errors.first('name') }}</div>
+                                <input type="text" placeholder="Ingrese el nombre" class="form-control" id="editName" name="name" v-model="article.name">
+                                <div v-show="validationErrors.name" class="helo-block alert alert-danger">{{ validationErrors.name }}</div>
                             </div>
                             <div class="form-group">
-                                <input type="number" placeholder="Ingrese la cantidad" data-vv-delay="100" v-validate="'required'" class="form-control" id="quantity" name="quantity" v-model="article.quantity">
-                                <div v-show="errors.has('quantity')" class="helo-block alert alert-danger">{{ errors.first('quantity') }}</div>
+                                <input type="number" placeholder="Ingrese la cantidad" class="form-control" id="editQuantity" name="quantity" v-model="article.quantity">
+                                <div v-show="validationErrors.quantity" class="helo-block alert alert-danger">{{ validationErrors.quantity }}</div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -111,7 +111,8 @@ export default {
             articles:[],
             article:{category_id:"",registry_number:"",name:"",quantity:""},
             select:[],
-            editarActive:false
+            editarActive:false,
+            validationErrors:{}
         }
     },
     created(){
@@ -137,39 +138,53 @@ export default {
                 });
             })
         },
+        validateForm(){
+            this.validationErrors = {};
+            if (!this.article.category_id) {
+                this.validationErrors.categoria = 'La categoria es obligatoria.';
+            }
+            if (this.article.registry_number === '' || this.article.registry_number === null) {
+                this.validationErrors.registro = 'El numero de registro es obligatorio.';
+            }
+            const name = (this.article.name || '').trim();
+            if (!name) {
+                this.validationErrors.name = 'El nombre es obligatorio.';
+            } else if (name.length < 3) {
+                this.validationErrors.name = 'El nombre debe tener al menos 3 caracteres.';
+            }
+            if (this.article.quantity === '' || this.article.quantity === null) {
+                this.validationErrors.quantity = 'La cantidad es obligatoria.';
+            }
+            return Object.keys(this.validationErrors).length === 0;
+        },
         add(){
-            this.$validator.validateAll().then((result) => {
-                 if (result) {
-                    const params={
-                    category_id:this.article.category_id,
-                    registry_number:this.article.registry_number,
-                    name:this.article.name,
-                    quantity:this.article.quantity
-                }
-                axios.post('/article',params).then((res)=>{
-                    this.get();
-                    this.article.category_id="";
+            if (!this.validateForm()) return;
+            const params={
+                category_id:this.article.category_id,
+                registry_number:this.article.registry_number,
+                name:this.article.name,
+                quantity:this.article.quantity
+            }
+            axios.post('/article',params).then((res)=>{
+                this.get();
+                this.article.category_id="";
+                this.article.registry_number="";
+                this.article.name="";
+                this.article.quantity="";
+            }).catch((error)=>{
+                if(error.response && error.response.status==500){
+                    swal({
+                        title: "Error!",
+                        text: "El numero de registro ya existe!",
+                        icon: "error",
+                        button: "Intentar de nuevo!",
+                    });
                     this.article.registry_number="";
-                    this.article.name="";
-                    this.article.quantity="";
-                }).catch((error)=>{
-                     if(error.response.status==500){
-                        swal({
-                            title: "Error!",
-                            text: "El numero de registro ya existe!",
-                            icon: "error",
-                            button: "Intentar de nuevo!",
-                        });
-                        this.article.registry_number="";
-                    }
-                })
-
-                    // console.log(this.articles);
                 }
-            });
+            })
         },
         edit(item){
-            this.$validator.pause();
+            this.validationErrors={};
             this.editarActive=true;
             this.article.category_id=item.category_id;
             this.article.registry_number=item.registry_number;
@@ -179,6 +194,7 @@ export default {
         },
         returnCreate(){
             this.editarActive=false;
+            this.validationErrors={};
             this.article.category_id="";
             this.article.registry_number="";
             this.article.name="";
@@ -186,18 +202,17 @@ export default {
             $('#editModalArticle').modal('hide');
         },
         editArticle(item){
-            this.$validator.validateAll().then((result) => {
-                const params={category_id:item.category_id,registry_number:item.registry_number,name:item.name,quantity:item.quantity}
-                axios.put(`/article/${item.id}`,params).then((res)=>{
-                    this.get();
-                })
-                this.editarActive=false;
-                this.article.category_id="";
-                this.article.registry_number="";
-                this.article.name="";
-                this.article.quantity="";
-                $('#editModalArticle').modal('hide');
-            });
+            if (!this.validateForm()) return;
+            const params={category_id:item.category_id,registry_number:item.registry_number,name:item.name,quantity:item.quantity}
+            axios.put(`/article/${item.id}`,params).then((res)=>{
+                this.get();
+            })
+            this.editarActive=false;
+            this.article.category_id="";
+            this.article.registry_number="";
+            this.article.name="";
+            this.article.quantity="";
+            $('#editModalArticle').modal('hide');
         },
         deleteArticle(item,index){
              axios.delete(`/article/${item}`).then((res)=>{

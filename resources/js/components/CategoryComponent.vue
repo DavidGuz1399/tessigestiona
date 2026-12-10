@@ -5,8 +5,8 @@
             <div class="card-body">
                 <form @submit.prevent="add" v-if="editarActive==false">
                     <h4>Agregar categoria</h4>
-                    <input type="text" placeholder="Ingrese el nombre" data-vv-delay="100" v-validate="'required|min:3'" class="form-control" id="name" name="name" v-model="category.name">
-                    <div v-show="errors.has('name')" class="helo-block alert alert-danger">{{ errors.first('name') }}</div>
+                    <input type="text" placeholder="Ingrese el nombre" class="form-control" id="name" name="name" v-model="category.name">
+                    <div v-show="validationErrors.name" class="helo-block alert alert-danger">{{ validationErrors.name }}</div>
                     <button class="btn btn-success mt-4 mb-4" type="submit">Agregar</button>
                 </form>
                 <table id="table" class="table table-bordered table-responsive mt-4">
@@ -67,7 +67,8 @@ export default {
         return {
             categories:[],
             category:{name:''},
-            editarActive:false
+            editarActive:false,
+            validationErrors:{}
         }
     },
     created(){
@@ -88,49 +89,58 @@ export default {
                 });
             })
         },
+        validateForm(){
+            this.validationErrors = {};
+            const name = (this.category.name || '').trim();
+            if (!name) {
+                this.validationErrors.name = 'El nombre es obligatorio.';
+                return false;
+            }
+            if (name.length < 3) {
+                this.validationErrors.name = 'El nombre debe tener al menos 3 caracteres.';
+                return false;
+            }
+            return true;
+        },
         returnCreate(){
             this.editarActive=false;
             this.category.name="";
+            this.validationErrors={};
             $('#editModal').modal('hide');
         },
         add(){
-             this.$validator.validateAll().then((result) => {
-                 if (result) {
-                    const params={
-                    name:this.category.name
+            if (!this.validateForm()) return;
+            const params={
+                name:this.category.name
+            }
+            axios.post('/category',params).then((res)=>{
+                this.get();
+            }).catch((error)=>{
+                if(error.response && error.response.status==500){
+                    swal({
+                        title: "Error!",
+                        text: "La categoria ya existe!",
+                        icon: "error",
+                        button: "Intentar de nuevo!",
+                    });
                 }
-                axios.post('/category',params).then((res)=>{
-                    this.get();
-                }).catch((error)=>{
-                    if(error.response.status==500){
-                        swal({
-                            title: "Error!",
-                            text: "La categoria ya existe!",
-                            icon: "error",
-                            button: "Intentar de nuevo!",
-                        });
-                    }
-                })
-                this.category.name="";
-                 }
-             });
+            })
+            this.category.name="";
         },
         edit(item){
-            this.$validator.pause();
+            this.validationErrors={};
             this.editarActive=true;
             this.category.name=item.category_name;
             this.category.id=item.id;
         },
         editCategory(item){
-            // console.log(item);
-            this.$validator.validateAll().then((result) => {
-                const params={name:item.name}
-                axios.put(`/category/${item.id}`,params).then((res)=>{
-                    this.get();
-                })
-                this.editarActive=false;
-                $('#editModal').modal('hide');
-            });
+            if (!this.validateForm()) return;
+            const params={name:item.name}
+            axios.put(`/category/${item.id}`,params).then((res)=>{
+                this.get();
+            })
+            this.editarActive=false;
+            $('#editModal').modal('hide');
         },
         deleteCategory(item,index){
             axios.delete(`/category/${item}`).then((res)=>{
